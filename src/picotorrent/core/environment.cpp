@@ -49,9 +49,31 @@ std::shared_ptr<Environment> Environment::Create()
     return std::shared_ptr<Environment>(env);
 }
 
+// True if we can create files in dir (portable mode keeps its data next to the exe).
+static bool IsDirectoryWritable(fs::path const& dir)
+{
+    fs::path probe = dir / L".picotorrent-write-test";
+
+    HANDLE h = CreateFileW(
+        probe.c_str(),
+        GENERIC_WRITE,
+        0,
+        nullptr,
+        CREATE_ALWAYS,
+        FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE,
+        nullptr);
+
+    if (h == INVALID_HANDLE_VALUE) { return false; }
+
+    CloseHandle(h);
+    return true;
+}
+
 fs::path Environment::GetApplicationDataPath()
 {
-    if (IsInstalled() || IsAppContainerProcess())
+    // Installed under Program Files without the old installer's registry key, the exe folder is
+    // read-only: keep the data in the user's local app data then.
+    if (IsInstalled() || IsAppContainerProcess() || !IsDirectoryWritable(GetApplicationPath()))
     {
         return fs::path(GetKnownFolderPath(KnownFolder::LocalAppData)) / "PicoTorrent";
     }

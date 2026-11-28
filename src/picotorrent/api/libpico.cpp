@@ -12,6 +12,7 @@
 #include "../core/utils.hpp"
 #include "../http/httpclient.hpp"
 #include "../ui/mainframe.hpp"
+#include <boost/log/trivial.hpp>
 #include "../ui/translator.hpp"
 
 using pt::API::IPlugin;
@@ -78,10 +79,34 @@ IPlugin::~IPlugin()
 
 IPlugin* IPlugin::Load(fs::path const& p, pt::Core::Environment* env, pt::Core::Configuration* cfg)
 {
-    return new Plugin(
-        LoadLibrary(p.wstring().c_str()),
-        env,
-        cfg);
+    // A plugin from another build (for example an old Plugin_Updater.dll left in the folder by an
+    // earlier installer) may fail to load or lack the entry point. Skip it instead of crashing.
+    HMODULE module = LoadLibrary(p.wstring().c_str());
+
+    if (module == nullptr)
+    {
+        BOOST_LOG_TRIVIAL(warning) << "Could not load plugin " << p << " (error " << GetLastError() << "), skipping it";
+        return nullptr;
+    }
+
+    // Plugins from older builds do not export libpico_plugin_api and are not compatible.
+    auto apiVersion = reinterpret_cast<int(*)()>(GetProcAddress(module, "libpico_plugin_api"));
+
+    if (apiVersion == nullptr || apiVersion() != LIBPICO_API_VERSION)
+    {
+        BOOST_LOG_TRIVIAL(warning) << "Plugin " << p << " was built for another plugin API version, skipping it";
+        FreeLibrary(module);
+        return nullptr;
+    }
+
+    if (GetProcAddress(module, LIBPICO_TOSTRING(LIBPICO_INIT)) == nullptr)
+    {
+        BOOST_LOG_TRIVIAL(warning) << "Plugin " << p << " has no " << LIBPICO_TOSTRING(LIBPICO_INIT) << " entry point, skipping it";
+        FreeLibrary(module);
+        return nullptr;
+    }
+
+    return new Plugin(module, env, cfg);
 }
 
 libpico_result_t libpico_config_get(libpico_plugin_t* plugin, libpico_config_t** config)

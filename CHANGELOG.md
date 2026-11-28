@@ -2,7 +2,20 @@
 
 This fork starts from upstream PicoTorrent at `24e3e86` (2023-10-17, 86 commits after `v0.25.0`).
 
-## 0.26.4 (2026-11-28)
+## 0.26.5 (2026-11-29)
+
+### Windows
+
+- Fix: the app crashed at startup when an old `Plugin_Updater.dll` from the 0.25.0 installer was in its folder. Plugins from other builds are now checked (plugin API version 2) and skipped instead of loaded.
+- Fix: installed under `Program Files` without the old installer, the app tried to write its database and logs next to the exe and crashed. If its own folder is read-only it now keeps its data in `%LOCALAPPDATA%\PicoTorrent`.
+- The update check is now part of the release (`Plugin_Updater.dll` in the zip). It reads the latest release of this repository, understands both the GitHub and the old reply format, and shows the version number in the message (the `{0}` placeholder of the translations was shown literally).
+- The updater plugin did not compile any more; fixed.
+
+### Linux
+
+- No functional change; the version, the update check and the Flatpak metainfo follow this release.
+
+
 
 ### Windows
 

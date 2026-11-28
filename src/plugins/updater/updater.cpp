@@ -1,6 +1,7 @@
 #include <libpico.h>
 
 #include <string>
+#include <strsafe.h>
 #include <Windows.h>
 #include <CommCtrl.h>
 #include <shellapi.h>
@@ -38,7 +39,21 @@ void show_available_update(libpico_mainwnd_t* wnd, libpico_config_t* config, con
     wchar_t main_format[DEFAULT_I18N_BUFFER_SIZE];
     size_t main_len = DEFAULT_I18N_BUFFER_SIZE;
     libpico_i18n("picotorrent_v_available", main, &main_len);
-    swprintf(main_format, DEFAULT_I18N_BUFFER_SIZE, main, versionw);
+    // English uses %s, the translations use {0}: replace whichever is there.
+    std::wstring headline = main;
+    size_t at = headline.find(L"{0}");
+    size_t width = 3;
+
+    if (at == std::wstring::npos)
+    {
+        at = headline.find(L"%s");
+        width = 2;
+    }
+
+    if (at != std::wstring::npos) { headline.replace(at, width, versionw); }
+    else { headline += L" " + std::wstring(versionw); }
+
+    StringCchCopyW(main_format, DEFAULT_I18N_BUFFER_SIZE, headline.c_str());
 
     wchar_t verification[DEFAULT_I18N_BUFFER_SIZE];
     size_t verification_len = DEFAULT_I18N_BUFFER_SIZE;
@@ -142,8 +157,7 @@ libpico_result_t parse_response(
 
             if (!doc.is_valid())
             {
-                OutputDebugStringA("PicoTorrent updater: invalid JSON in update response
-");
+                OutputDebugStringA("PicoTorrent updater: invalid JSON in update response\n");
                 break;
             }
 
@@ -152,7 +166,9 @@ libpico_result_t parse_response(
             // Accept our own {version, url} format and the GitHub releases API {tag_name, html_url}.
             size_t vi = root.find_object_key(sajson::literal("version"));
             bool github = vi == root.get_length();
-            std::string version = root.get_value_of_key(sajson::literal(github ? "tag_name" : "version")).as_string();
+            std::string version = github
+                ? root.get_value_of_key(sajson::literal("tag_name")).as_string()
+                : root.get_value_of_key(sajson::literal("version")).as_string();
             if (!version.empty() && (version[0] == 'v' || version[0] == 'V'))
             {
                 version.erase(0, 1);
@@ -177,7 +193,9 @@ libpico_result_t parse_response(
 
             if (parsedVersion > currentVersion)
             {
-                std::string url = root.get_value_of_key(sajson::literal(github ? "html_url" : "url")).as_string();
+                std::string url = github
+                    ? root.get_value_of_key(sajson::literal("html_url")).as_string()
+                    : root.get_value_of_key(sajson::literal("url")).as_string();
 
                 show_available_update(
                     data->wnd,

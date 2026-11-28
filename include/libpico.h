@@ -3,12 +3,12 @@
 
 #include <stdint.h>
 
-#define LIBPICO_API_VERSION 1
+#define LIBPICO_API_VERSION 2
 #define LIBPICO_INIT libpico_init
 #define LIBPICO_STRINGIFY(x) #x
 #define LIBPICO_TOSTRING(x) LIBPICO_STRINGIFY(x)
 
-#define LIBPICO_DEFINE_PLUGIN(name,version,init_func) \
+#define LIBPICO_DEFINE_PLUGIN(name,version,init_func)     extern "C" __declspec(dllexport) int libpico_plugin_api(void) { return LIBPICO_API_VERSION; } \
     extern "C" __declspec(dllexport) libpico_result_t LIBPICO_INIT(int v, libpico_plugin_t* a) \
     { \
         return init_func(v,a); \
