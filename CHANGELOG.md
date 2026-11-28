@@ -2,6 +2,16 @@
 
 This fork starts from upstream PicoTorrent at `24e3e86` (2023-10-17, 86 commits after `v0.25.0`).
 
+## 0.26.4 (2026-11-28)
+
+### Windows
+
+- Fix: after changing a setting that needs a restart (for example the language) and choosing "Restart PicoTorrent", the new copy quit and showed "Failed to create connection to server 'PicoTorrent' on topic 'ApplicationOptions'". The restarted copy decided another instance was running before the old one had exited. It now checks again after the old copy is gone, quotes its own path, waits up to 60 seconds for the old copy, and no longer shows a dialog when it cannot reach another instance.
+
+### Linux
+
+- No functional change; the version, the update check and the Flatpak metainfo follow this release.
+
 ## 0.26.3 (2026-11-28)
 
 ### Windows
