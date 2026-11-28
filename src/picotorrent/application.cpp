@@ -79,6 +79,11 @@ bool Application::OnInit()
     if (m_options.pid > 0)
     {
         WaitForPreviousInstance(m_options.pid);
+
+        // The single-instance check was made when the application object was created, while the
+        // instance we replace was still running. Check again now that it has gone.
+        m_singleInstance.reset();
+        m_singleInstance = std::make_unique<wxSingleInstanceChecker>("584c8e47-d8a5-4e52-9165-c0650a85723a" + pt::InstanceSuffix());
     }
 
     if (m_singleInstance->IsAnotherRunning())
@@ -209,11 +214,21 @@ void Application::ActivateOtherInstance()
     j["silent"] = m_options.silent;
     j["save_path"] = m_options.save_path;
 
+    // The other instance may still be starting up (its DDE server is not there yet), so try for a
+    // few seconds, and keep wxWidgets from showing an error dialog if it never answers.
+    wxLogNull noLog;
     wxClient client;
-    auto conn = client.MakeConnection(
-        "localhost",
-        "PicoTorrent" + pt::InstanceSuffix(),
-        "ApplicationOptions");
+    wxConnectionBase* conn = nullptr;
+
+    for (int i = 0; i < 20 && conn == nullptr; i++)
+    {
+        conn = client.MakeConnection(
+            "localhost",
+            "PicoTorrent" + pt::InstanceSuffix(),
+            "ApplicationOptions");
+
+        if (conn == nullptr) { wxMilliSleep(250); }
+    }
 
     if (conn)
     {
@@ -226,6 +241,6 @@ void Application::WaitForPreviousInstance(long pid)
 {
     HANDLE hProc = OpenProcess(SYNCHRONIZE, FALSE, pid);
     if (hProc == NULL) { return; }
-    WaitForSingleObject(hProc, 10000);
+    WaitForSingleObject(hProc, 60000);   // the old instance can take a while to shut its session down
     CloseHandle(hProc);
 }
