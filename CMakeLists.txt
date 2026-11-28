@@ -34,6 +34,15 @@ find_package(LibtorrentRasterbar CONFIG REQUIRED)
 find_package(nlohmann_json       CONFIG REQUIRED)
 find_package(unofficial-sqlite3  CONFIG REQUIRED)
 
+# Without GitVersion the full version is missing: build it from the parts, so that the update
+# check compares against the real version.
+if(NOT GITVERSION_VAR_VERSION AND DEFINED GITVERSION_VAR_VERSION_MAJOR)
+  set(GITVERSION_VAR_VERSION "${GITVERSION_VAR_VERSION_MAJOR}.${GITVERSION_VAR_VERSION_MINOR}.${GITVERSION_VAR_VERSION_PATCH}")
+endif()
+if(NOT GITVERSION_VAR_SEMVER AND GITVERSION_VAR_VERSION)
+  set(GITVERSION_VAR_SEMVER "${GITVERSION_VAR_VERSION}")
+endif()
+
 # Generate buildinfo file
 configure_file("${CMAKE_SOURCE_DIR}/src/picotorrent/buildinfo.cpp.in" "${CMAKE_SOURCE_DIR}/src/picotorrent/buildinfo.cpp" @ONLY)
 

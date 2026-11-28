@@ -10,6 +10,7 @@ This fork starts from upstream PicoTorrent at `24e3e86` (2023-10-17, 86 commits 
 - Fix: installed under `Program Files` without the old installer, the app tried to write its database and logs next to the exe and crashed. If its own folder is read-only it now keeps its data in `%LOCALAPPDATA%\PicoTorrent`.
 - The update check is now part of the release (`Plugin_Updater.dll` in the zip). It reads the latest release of this repository, understands both the GitHub and the old reply format, and shows the version number in the message (the `{0}` placeholder of the translations was shown literally).
 - The updater plugin did not compile any more; fixed.
+- The build now carries its real version number (it was empty, so the update check compared against nothing).
 
 ### Linux
 
