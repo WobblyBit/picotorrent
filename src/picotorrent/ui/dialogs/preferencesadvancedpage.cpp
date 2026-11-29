@@ -1,4 +1,5 @@
 #include "preferencesadvancedpage.hpp"
+#include "../widgets/darkcombo.hpp"
 
 #include <map>
 
@@ -115,7 +116,7 @@ PreferencesAdvancedPage::PreferencesAdvancedPage(wxWindow* parent, std::shared_p
         wxID_ANY,
         wxDefaultPosition,
         wxDefaultSize,
-        wxPG_BOLD_MODIFIED | wxPG_SPLITTER_AUTO_CENTER | wxPG_DESCRIPTION | wxPGMAN_DEFAULT_STYLE);
+        wxPG_BOLD_MODIFIED | wxPG_SPLITTER_AUTO_CENTER | wxPG_DESCRIPTION | (pt::UI::Widgets::ListBorder() == wxBORDER_NONE ? wxPG_NO_INTERNAL_BORDER : 0) | wxPGMAN_DEFAULT_STYLE);
 
     m_page = m_grid->AddPage();
 

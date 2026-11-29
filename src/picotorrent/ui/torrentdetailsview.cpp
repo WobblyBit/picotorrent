@@ -10,6 +10,8 @@
 #include "torrentdetailstrackerspanel.hpp"
 #include "translator.hpp"
 
+#include "widgets/darkcombo.hpp"
+
 using pt::UI::TorrentDetailsView;
 
 TorrentDetailsView::TorrentDetailsView(wxWindow* parent, wxWindowID id, std::shared_ptr<pt::Core::Configuration> cfg)
@@ -24,6 +26,8 @@ TorrentDetailsView::TorrentDetailsView(wxWindow* parent, wxWindowID id, std::sha
     this->AddPage(m_files,    i18n("files"));
     this->AddPage(m_peers,    i18n("peers"));
     this->AddPage(m_trackers, i18n("trackers"));
+    pt::UI::Widgets::DarkenNotebook(this);
+
     this->ReloadConfiguration();
 }
 

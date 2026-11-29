@@ -1,4 +1,5 @@
 #include "torrentdetailspeerspanel.hpp"
+#include "widgets/darkcombo.hpp"
 
 #include <libtorrent/peer_info.hpp>
 #include <wx/dataview.h>
@@ -14,7 +15,7 @@ using pt::UI::Models::PeerListModel;
 
 TorrentDetailsPeersPanel::TorrentDetailsPeersPanel(wxWindow* parent, wxWindowID id)
     : wxPanel(parent, id),
-    m_peersView(new wxDataViewCtrl(this, wxID_ANY)),
+    m_peersView(new wxDataViewCtrl(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, pt::UI::Widgets::ListBorder())),
     m_peersModel(new PeerListModel())
 {
     m_peersView->AppendTextColumn(i18n("ip"), PeerListModel::Column::IP, wxDATAVIEW_CELL_INERT, FromDIP(110));

@@ -4,6 +4,7 @@
 
 #include <boost/log/trivial.hpp>
 #include <nlohmann/json.hpp>
+#include <wx/msw/darkmode.h>
 #include <wx/cmdline.h>
 #include <wx/ipc.h>
 #include <wx/persist.h>
@@ -120,7 +121,26 @@ bool Application::OnInit()
     if (cfg->IsDarkMode())
     {
         // "dark" forces it; "system" lets wx follow the Windows setting.
-        wxApp::MSWEnableDarkMode(cfg->Get<std::string>("theme_id").value_or("system") == "dark" ? wxApp::DarkMode_Always : 0);
+        // wx's default menu bar colour (0x6d6d6d) is much lighter than the rest of the window.
+        struct DarkSettings : wxDarkModeSettings
+        {
+            wxPen GetBorderPen() override { return wxPen(wxColour(0x505050)); }
+
+            wxColour GetMenuColour(wxMenuColour which) override
+            {
+                switch (which)
+                {
+                case wxMenuColour::StandardBg: return wxColour(0x202020);
+                case wxMenuColour::HotBg:      return wxColour(0x3a3a3a);
+                case wxMenuColour::DisabledFg: return wxColour(0x777777);
+                default:                       return wxDarkModeSettings::GetMenuColour(which);
+                }
+            }
+        };
+
+        wxApp::MSWEnableDarkMode(
+            cfg->Get<std::string>("theme_id").value_or("system") == "dark" ? wxApp::DarkMode_Always : 0,
+            new DarkSettings());
     }
 
     // Load plugins

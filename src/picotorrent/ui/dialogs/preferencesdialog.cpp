@@ -33,7 +33,7 @@ PreferencesDialog::PreferencesDialog(wxWindow* parent, std::shared_ptr<pt::Core:
     m_advanced(new PreferencesAdvancedPage(m_book, cfg)),
     m_wantsRestart(false)
 {
-    m_list = new wxListBox(this, wxID_ANY);
+    m_list = new wxListBox(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0, nullptr, pt::UI::Widgets::ListBorder());
     m_list->Append(i18n("general"));
     m_list->Append(i18n("downloads"));
     m_list->Append(i18n("labels"));

@@ -1,4 +1,5 @@
 #include "torrentdetailstrackerspanel.hpp"
+#include "widgets/darkcombo.hpp"
 
 #include <libtorrent/announce_entry.hpp>
 
@@ -19,7 +20,7 @@ using pt::UI::Models::TrackerListModel;
 TorrentDetailsTrackersPanel::TorrentDetailsTrackersPanel(wxWindow* parent, wxWindowID id)
     : wxPanel(parent, id),
     m_trackersModel(new Models::TrackerListModel()),
-    m_trackersView(new wxDataViewCtrl(this, wxID_ANY)),
+    m_trackersView(new wxDataViewCtrl(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, pt::UI::Widgets::ListBorder())),
     m_torrent(nullptr)
 {
     m_trackersView->AppendTextColumn(

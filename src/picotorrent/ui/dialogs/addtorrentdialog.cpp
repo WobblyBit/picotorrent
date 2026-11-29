@@ -77,7 +77,7 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
 
     auto trackersPage = new wxPanel(nb, wxID_ANY);
 
-    m_trackers = new wxListView(trackersPage, wxID_ANY);
+    m_trackers = new wxListView(trackersPage, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | pt::UI::Widgets::ListBorder());
     m_trackers->AppendColumn(i18n("url"), wxLIST_FORMAT_LEFT, m_trackers->GetSize().GetWidth() - FromDIP(40));
     m_trackers->AppendColumn(i18n("tier"), wxLIST_FORMAT_RIGHT, FromDIP(40));
 
@@ -103,7 +103,7 @@ AddTorrentDialog::AddTorrentDialog(wxWindow* parent, wxWindowID id, lt::add_torr
     infoPanel->SetSizerAndFit(infoSizer);
 
     auto contentsSizer = new wxStaticBoxSizer(wxVERTICAL, filesPanel, i18n("contents"));
-    m_filesView = new wxDataViewCtrl(contentsSizer->GetStaticBox(), ptID_FILE_LIST, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE);
+    m_filesView = new wxDataViewCtrl(contentsSizer->GetStaticBox(), ptID_FILE_LIST, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE | pt::UI::Widgets::ListBorder());
     m_torrentName = new wxStaticText(contentsSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END | wxST_NO_AUTORESIZE);
     m_torrentSize = new wxStaticText(contentsSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END | wxST_NO_AUTORESIZE);
     m_torrentInfoHash = new wxStaticText(contentsSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END | wxST_NO_AUTORESIZE);

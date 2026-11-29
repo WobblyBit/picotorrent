@@ -1,13 +1,15 @@
 #include "torrentfilelistview.hpp"
+#include "widgets/darkcombo.hpp"
 
 #include "models/filestoragemodel.hpp"
 #include "translator.hpp"
+#include "widgets/progressrenderer.hpp"
 
 using pt::UI::TorrentFileListView;
 using pt::UI::Models::FileStorageModel;
 
 TorrentFileListView::TorrentFileListView(wxWindow* parent, wxWindowID id)
-    : wxDataViewCtrl(parent, id, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE, wxDefaultValidator, "TorrentFileListView")
+    : wxDataViewCtrl(parent, id, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE | pt::UI::Widgets::ListBorder(), wxDefaultValidator, "TorrentFileListView")
 {
     auto nameCol = AppendIconTextColumn(
         i18n("name"),
@@ -23,12 +25,14 @@ TorrentFileListView::TorrentFileListView(wxWindow* parent, wxWindowID id)
         FromDIP(80),
         wxALIGN_RIGHT);
 
-    AppendProgressColumn(
-        i18n("progress"),
-        FileStorageModel::Columns::Progress,
-        wxDATAVIEW_CELL_INERT,
-        FromDIP(80),
-        wxALIGN_LEFT);
+    AppendColumn(
+        new wxDataViewColumn(
+            i18n("progress"),
+            new Widgets::ProgressRenderer(),
+            FileStorageModel::Columns::Progress,
+            FromDIP(100),
+            wxALIGN_NOT,
+            wxDATAVIEW_COL_RESIZABLE));
 
     AppendTextColumn(
         i18n("priority"),

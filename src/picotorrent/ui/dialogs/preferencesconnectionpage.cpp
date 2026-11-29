@@ -1,4 +1,5 @@
 #include "preferencesconnectionpage.hpp"
+#include "../widgets/darkcombo.hpp"
 
 #include <sstream>
 
@@ -37,7 +38,7 @@ PreferencesConnectionPage::PreferencesConnectionPage(wxWindow* parent, std::shar
 {
     wxStaticBoxSizer* listenSizer = new wxStaticBoxSizer(wxHORIZONTAL, this, i18n("listen_interface"));
  
-    m_listenInterfaces = new wxListView(listenSizer->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_SINGLE_SEL);
+    m_listenInterfaces = new wxListView(listenSizer->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_SINGLE_SEL | pt::UI::Widgets::ListBorder());
     m_listenInterfaces->AppendColumn(i18n("address"), wxLIST_FORMAT_LEFT, FromDIP(180));
     m_listenInterfaces->AppendColumn(i18n("port"), wxLIST_FORMAT_RIGHT);
 
