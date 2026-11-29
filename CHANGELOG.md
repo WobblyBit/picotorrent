@@ -27,7 +27,7 @@ This fork starts from upstream PicoTorrent at `24e3e86` (2023-10-17, 86 commits 
 
 - No functional change; the version, the update check and the Flatpak metainfo follow this release.
 
-
+## 0.26.4 (2026-11-28)
 
 ### Windows
 
