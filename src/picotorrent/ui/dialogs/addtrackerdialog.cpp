@@ -1,4 +1,5 @@
 #include "addtrackerdialog.hpp"
+#include "../widgets/darkcombo.hpp"
 
 #include <wx/clipbrd.h>
 
@@ -64,6 +65,8 @@ AddTrackerDialog::AddTrackerDialog(wxWindow* parent, wxWindowID id)
             clipboard->Close();
         }
     }
+
+    pt::UI::Widgets::FixDarkLists(this);
 }
 
 AddTrackerDialog::~AddTrackerDialog()

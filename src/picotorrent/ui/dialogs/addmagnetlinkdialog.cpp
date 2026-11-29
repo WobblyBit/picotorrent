@@ -1,4 +1,5 @@
 #include "addmagnetlinkdialog.hpp"
+#include "../widgets/darkcombo.hpp"
 
 #include <regex>
 
@@ -63,6 +64,8 @@ AddMagnetLinkDialog::AddMagnetLinkDialog(wxWindow* parent, wxWindowID id)
             clipboard->Close();
         }
     }
+
+    pt::UI::Widgets::FixDarkLists(this);
 }
 
 AddMagnetLinkDialog::~AddMagnetLinkDialog()

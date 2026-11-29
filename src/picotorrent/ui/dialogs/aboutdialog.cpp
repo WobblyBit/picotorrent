@@ -1,4 +1,5 @@
 #include "aboutdialog.hpp"
+#include "../widgets/darkcombo.hpp"
 
 #include <sstream>
 
@@ -26,7 +27,7 @@ AboutDialog::AboutDialog(wxWindow* parent, wxWindowID id)
     wxIcon icon(L"AppIcon", wxBITMAP_TYPE_ICO_RESOURCE, 128, 128);
     auto bmp = new wxStaticBitmap(this, wxID_ANY, icon);
 
-    auto lv = new wxListView(this);
+    auto lv = new wxListView(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | pt::UI::Widgets::ListBorder());
     lv->AppendColumn(i18n("component"), wxLIST_FORMAT_LEFT, FromDIP(200));
     lv->AppendColumn(i18n("version"), wxLIST_FORMAT_LEFT, FromDIP(80));
     lv->AppendColumn(i18n("commitish"), wxLIST_FORMAT_LEFT, FromDIP(80));
@@ -98,6 +99,8 @@ AboutDialog::AboutDialog(wxWindow* parent, wxWindowID id)
 
     this->SetSizerAndFit(sizer);
     this->SetSize(FromDIP(wxSize(300, 450)));
+
+    pt::UI::Widgets::FixDarkLists(this);
 }
 
 AboutDialog::~AboutDialog()

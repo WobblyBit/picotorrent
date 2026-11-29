@@ -1,4 +1,5 @@
 #include "textoutputdialog.hpp"
+#include "../widgets/darkcombo.hpp"
 
 #include "../translator.hpp"
 
@@ -28,6 +29,8 @@ TextOutputDialog::TextOutputDialog(wxWindow* parent, wxWindowID id, std::wstring
     m_outputText->SetFocus();
     m_outputText->SetFont(
         wxFont(9, wxFONTFAMILY_TELETYPE, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, wxT("Consolas")));
+
+    pt::UI::Widgets::FixDarkLists(this);
 }
 
 TextOutputDialog::~TextOutputDialog()

@@ -1,4 +1,5 @@
 #include "torrentspeedlimitsdialog.hpp"
+#include "../widgets/darkcombo.hpp"
 
 #include <limits>
 
@@ -38,4 +39,6 @@ TorrentSpeedLimitsDialog::TorrentSpeedLimitsDialog(wxWindow* parent, int downKiB
 
     SetSizerAndFit(sizer);
     m_down->SetFocus();
+
+    pt::UI::Widgets::FixDarkLists(this);
 }
