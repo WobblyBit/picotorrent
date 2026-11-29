@@ -12,7 +12,7 @@ continue upstream's: this fork starts at 0.26. See [CHANGELOG.md](CHANGELOG.md)
 for every change.
 
 <p align="center">
-    <img src="res/screenshot1.png?raw=true" width="614" />
+    <img src="res/screenshot-dark.png?raw=true" width="760" alt="PicoTorrent in dark mode" />
 </p>
 
 
