@@ -21,6 +21,11 @@ jobs:
       - name: Restore .NET tools
         run: dotnet tool restore
 
+      - name: Install NSIS
+        run: |
+          choco install nsis -y --no-progress
+          echo "NSIS_HOME=C:\Program Files (x86)\NSIS" >> $env:GITHUB_ENV
+
       - name: Build
         run: dotnet cake --platform=${{ matrix.arch }} --target=Publish --vcpkg-triplet=${{ matrix.arch }}-windows-static-md-rel
 
@@ -29,6 +34,6 @@ jobs:
         with:
           name: PicoTorrent-${{ matrix.arch }}-CI-binaries
           path: |
-            build-${{ matrix.arch }}/Release/packages/PicoTorrent-*-${{ matrix.arch }}.exe
+            build-${{ matrix.arch }}/Release/packages/PicoTorrent-*-${{ matrix.arch }}-setup.exe
             build-${{ matrix.arch }}/Release/packages/PicoTorrent-*-${{ matrix.arch }}.zip
             build-${{ matrix.arch }}/Release/packages/PicoTorrent-*-${{ matrix.arch }}.symbols.zip

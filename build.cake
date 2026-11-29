@@ -1,6 +1,5 @@
 #addin "nuget:?package=Cake.CMake&version=1.3.1"
 #tool  "nuget:?package=GitVersion.CommandLine&version=5.12.0"
-#tool  "nuget:?package=WiX&version=3.11.2"
 
 //////////////////////////////////////////////////////////////////////
 // ARGUMENTS
@@ -16,12 +15,10 @@ var OutputDirectory       = Directory("./build-" + platform);
 var BuildDirectory        = OutputDirectory + Directory(configuration);
 var PackagesDirectory     = BuildDirectory + Directory("packages");
 var PublishDirectory      = BuildDirectory + Directory("publish");
-var BootstrapperDirectory = Directory("./src/installer/bin") + Directory(configuration);
 var ResourceDirectory     = Directory("./res");
 
 var Version            = GitVersion();
-var Installer          = string.Format("PicoTorrent-{0}-{1}.msi", Version.SemVer, platform);
-var InstallerBundle    = string.Format("PicoTorrent-{0}-{1}.exe", Version.SemVer, platform);
+var Installer          = string.Format("PicoTorrent-{0}-{1}-setup.exe", Version.SemVer, platform);
 var PortablePackage    = string.Format("PicoTorrent-{0}-{1}.zip", Version.SemVer, platform);
 var SymbolsPackage     = string.Format("PicoTorrent-{0}-{1}.symbols.zip", Version.SemVer, platform);
 
@@ -32,7 +29,6 @@ var SymbolsPackage     = string.Format("PicoTorrent-{0}-{1}.symbols.zip", Versio
 Task("Clean")
     .Does(() =>
 {
-    CleanDirectory(BootstrapperDirectory);
     CleanDirectory(BuildDirectory);
 });
 
@@ -94,6 +90,7 @@ Task("Setup-Publish-Directory")
         MakeAbsolute(BuildDirectory + File("PicoTorrent.exe")),
         MakeAbsolute(BuildDirectory + File("coredb.sqlite")),
         MakeAbsolute(BuildDirectory + File("crashpad_handler.exe")),
+        MakeAbsolute(File("./LICENSE")),
     };
 
     CreateDirectory(PublishDirectory);
@@ -104,98 +101,27 @@ Task("Setup-Publish-Directory")
         true);            // Preserve folder structure
 });
 
+// NSIS installer (packaging/NSIS); makensis must be on PATH or in NSIS_HOME.
 Task("Build-Installer")
     .IsDependentOn("Build")
     .IsDependentOn("Setup-Publish-Directory")
     .Does(() =>
 {
-    var arch = Architecture.X64;
+    var makensis = EnvironmentVariable("NSIS_HOME") != null
+        ? System.IO.Path.Combine(EnvironmentVariable("NSIS_HOME"), "makensis.exe")
+        : "makensis";
 
-    if(platform == "x86")
+    var exitCode = StartProcess(makensis, new ProcessSettings
     {
-        arch = Architecture.X86;
-    }
-
-    var sourceFiles = new FilePath[]
-    {
-        "./packaging/WiX/PicoTorrent.wxs",
-        "./packaging/WiX/PicoTorrent.Components.wxs",
-        "./packaging/WiX/PicoTorrent.Directories.wxs"
-    };
-
-    var objFiles = new FilePath[]
-    {
-        BuildDirectory + File("PicoTorrent.wixobj"),
-        BuildDirectory + File("PicoTorrent.Components.wixobj"),
-        BuildDirectory + File("PicoTorrent.Directories.wixobj")
-    };
-
-    WiXCandle(sourceFiles, new CandleSettings
-    {
-        Architecture = arch,
-        Defines = new Dictionary<string, string>
-        {
-            { "Configuration", configuration },
-            { "PublishDirectory", PublishDirectory },
-            { "Platform", platform },
-            { "ResourceDirectory", ResourceDirectory },
-            { "Version", Version.MajorMinorPatch }
-        },
-        Extensions = new [] { "WixFirewallExtension", "WixUtilExtension" },
-        OutputDirectory = BuildDirectory
+        Arguments = new ProcessArgumentBuilder()
+            .Append("-V2")
+            .Append("-DVERSION=" + Version.MajorMinorPatch)
+            .Append("-DSRC=" + MakeAbsolute(PublishDirectory).FullPath)
+            .Append("-DOUT=" + MakeAbsolute(PackagesDirectory + File(Installer)).FullPath)
+            .Append(MakeAbsolute(File("./packaging/NSIS/picotorrent.nsi")).FullPath)
     });
 
-    WiXLight(objFiles, new LightSettings
-    {
-        ArgumentCustomization = args =>
-            args.Append("-sice:ICE38")
-                .Append("-sice:ICE91"),
-        Extensions = new [] { "WixFirewallExtension", "WixUtilExtension" },
-        OutputFile = PackagesDirectory + File(Installer)
-    });
-});
-
-Task("Build-Installer-Bootstrapper")
-    .Does(() =>
-{
-    var settings = new MSBuildSettings()
-        .SetConfiguration(configuration)
-        .SetMaxCpuCount(0)
-        .UseToolVersion(MSBuildToolVersion.VS2022);
-
-    MSBuild("./src/installer/PicoTorrentBootstrapper.sln", settings);
-});
-
-Task("Build-Installer-Bundle")
-    .IsDependentOn("Build-Installer")
-    .IsDependentOn("Build-Installer-Bootstrapper")
-    .Does(() =>
-{
-    var arch = Architecture.X64;
-
-    if(platform == "x86")
-    {
-        arch = Architecture.X86;
-    }
-
-    WiXCandle("./packaging/WiX/PicoTorrentBundle.wxs", new CandleSettings
-    {
-        Architecture = arch,
-        Extensions = new [] { "WixBalExtension", "WixNetFxExtension", "WixUtilExtension" },
-        Defines = new Dictionary<string, string>
-        {
-            { "PicoTorrentInstaller", PackagesDirectory + File(Installer) },
-            { "Platform", platform },
-            { "Version", Version.MajorMinorPatch }
-        },
-        OutputDirectory = BuildDirectory
-    });
-
-    WiXLight((BuildDirectory + File("PicoTorrentBundle.wixobj")).ToString(), new LightSettings
-    {
-        Extensions = new [] { "WixBalExtension", "WixNetFxExtension", "WixUtilExtension" },
-        OutputFile = PackagesDirectory + File(InstallerBundle)
-    });
+    if (exitCode != 0) { throw new Exception("makensis failed: " + exitCode); }
 });
 
 Task("Build-Portable-Package")
@@ -229,7 +155,6 @@ Task("Default")
 Task("Publish")
     .IsDependentOn("Build")
     .IsDependentOn("Build-Installer")
-    .IsDependentOn("Build-Installer-Bundle")
     .IsDependentOn("Build-Portable-Package")
     .IsDependentOn("Build-Symbols-Package");
 
