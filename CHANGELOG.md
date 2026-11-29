@@ -2,6 +2,17 @@
 
 This fork starts from upstream PicoTorrent at `24e3e86` (2023-10-17, 86 commits after `v0.25.0`).
 
+## 0.26.6 (2026-11-29)
+
+### Windows
+
+- Dark mode is much more polished: the details tabs are drawn in a dark style, the menu bar matches the window instead of a light grey strip, the white frames around lists, text fields and the preferences page list are gone, and the Files tab uses the same slim progress bar as the main list. The same fixes apply to every dialog (add torrent, magnet, create torrent, preferences, about, speed limits). Light mode is unchanged.
+- New: a setup program (`picotorrent-0.26.6-x64-setup.exe`, NSIS). It installs for all users, registers `.torrent` files and `magnet:` links, adds an uninstall entry and removes everything again. The zip stays available and needs no install. The old WiX/MSI installer and its .NET bootstrapper are removed.
+
+### Linux
+
+- No functional change; the version, the update check and the Flatpak metainfo follow this release.
+
 ## 0.26.5 (2026-11-29)
 
 ### Windows
