@@ -47,6 +47,7 @@ VIAddVersionKey "LegalCopyright" "PicoTorrent contributors"
 !define MUI_FINISHPAGE_RUN_NOTCHECKED
 
 !insertmacro MUI_PAGE_LICENSE "${SRC}\LICENSE"
+!insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -54,19 +55,52 @@ VIAddVersionKey "LegalCopyright" "PicoTorrent contributors"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 
+; A running copy locks PicoTorrent.exe. Silent runs close it (WM_CLOSE, so it saves its state); interactive
+; runs ask the user to close it.
+!macro CheckRunningFn PFX
+Function ${PFX}CheckRunning
+  FindWindow $0 "wxWindowNR" "PicoTorrent"
+  ${If} $0 == 0
+    Return
+  ${EndIf}
+  ${If} ${Silent}
+    SendMessage $0 ${WM_CLOSE} 0 0
+    Sleep 4000
+    FindWindow $0 "wxWindowNR" "PicoTorrent"
+    ${If} $0 != 0
+      Abort
+    ${EndIf}
+    Return
+  ${EndIf}
+  retry:
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "${NAME} is running. Close it, then click Retry." IDRETRY check
+  Abort
+  check:
+  FindWindow $0 "wxWindowNR" "PicoTorrent"
+  ${If} $0 != 0
+    Goto retry
+  ${EndIf}
+FunctionEnd
+!macroend
+!insertmacro CheckRunningFn ""
+!insertmacro CheckRunningFn "un."
+
 Function .onInit
   ${IfNot} ${RunningX64}
     MessageBox MB_ICONSTOP "${NAME} needs a 64-bit version of Windows."
     Abort
   ${EndIf}
   SetRegView 64
+  Call CheckRunning
 FunctionEnd
 
 Function un.onInit
   SetRegView 64
+  Call un.CheckRunning
 FunctionEnd
 
-Section "Install"
+Section "${NAME} (required)" SecMain
+  SectionIn RO
   SetShellVarContext all
   SetOutPath "$INSTDIR"
   File "${SRC}\${EXE}"
@@ -113,6 +147,11 @@ Section "Install"
   WriteRegDWORD HKLM "${UNINSTKEY}" "EstimatedSize" "$0"
 SectionEnd
 
+Section /o "Desktop shortcut" SecDesktop
+  SetShellVarContext all
+  CreateShortcut "$DESKTOP\${NAME}.lnk" "$INSTDIR\${EXE}"
+SectionEnd
+
 Section "Uninstall"
   SetShellVarContext all
   Delete "$INSTDIR\${EXE}"
@@ -124,6 +163,7 @@ Section "Uninstall"
   RMDir "$INSTDIR"   ; only if empty: leftover plugins or user files stay
 
   Delete "$SMPROGRAMS\${NAME}.lnk"
+  Delete "$DESKTOP\${NAME}.lnk"
 
   DeleteRegKey HKLM "Software\Classes\PicoTorrent"
   DeleteRegKey HKLM "Software\Classes\Applications\${EXE}"
