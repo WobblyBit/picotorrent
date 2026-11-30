@@ -53,7 +53,8 @@ Task("Generate-Project")
             $"-DGITVERSION_VAR_VERSION_PATCH={Version.Patch}",
             $"-DGITVERSION_VAR_VERSION={Version.MajorMinorPatch}",
             $"-DVCPKG_TARGET_TRIPLET={vcpkgTriplet}",
-            "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+            "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+            "-DPICO_BUILD_UPDATER=ON"
         }
     });
 });
@@ -79,6 +80,7 @@ Task("Build")
 
     // CoreDb depends on PicoTorrent and also writes coredb.sqlite next to the exe.
     MSBuild(OutputDirectory + File("CoreDb.vcxproj"), settings);
+    MSBuild(OutputDirectory + File("Plugin_Updater.vcxproj"), settings);
 
 });
 
@@ -91,6 +93,7 @@ Task("Setup-Publish-Directory")
         MakeAbsolute(BuildDirectory + File("PicoTorrent.exe")),
         MakeAbsolute(BuildDirectory + File("coredb.sqlite")),
         MakeAbsolute(BuildDirectory + File("crashpad_handler.exe")),
+        MakeAbsolute(BuildDirectory + File("Plugin_Updater.dll")),
         MakeAbsolute(File("./LICENSE")),
     };
 
@@ -111,6 +114,8 @@ Task("Build-Installer")
     var makensis = EnvironmentVariable("NSIS_HOME") != null
         ? System.IO.Path.Combine(EnvironmentVariable("NSIS_HOME"), "makensis.exe")
         : "makensis";
+
+    CreateDirectory(PackagesDirectory);
 
     var exitCode = StartProcess(makensis, new ProcessSettings
     {
