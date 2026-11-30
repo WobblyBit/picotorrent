@@ -77,7 +77,8 @@ Task("Build")
                 .SetPlatformTarget(PlatformTarget.x64);
     }
 
-    MSBuild(OutputDirectory + File("PicoTorrent.vcxproj"), settings);
+    // CoreDb depends on PicoTorrent and also writes coredb.sqlite next to the exe.
+    MSBuild(OutputDirectory + File("CoreDb.vcxproj"), settings);
 
 });
 
