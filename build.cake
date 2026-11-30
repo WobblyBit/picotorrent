@@ -99,7 +99,7 @@ Task("Setup-Publish-Directory")
     CopyFiles(
         files,            // Source
         PublishDirectory, // Target
-        true);            // Preserve folder structure
+        false);           // Flat: the sources sit in different folders
 });
 
 // NSIS installer (packaging/NSIS); makensis must be on PATH or in NSIS_HOME.
